@@ -14,11 +14,11 @@
       args: {creates: /usr/bin/docker}
     - name: User deploy masuk grup docker
       user: {name: "{{ ansible_user }}", groups: docker, append: true}
-    - name: Firewall default deny
-      ufw: {state: enabled, policy: deny, direction: incoming}
     - name: Buka port 22, 80, 443
       ufw: {rule: allow, port: "{{ item }}", proto: tcp}
       loop: ["22", "80", "443"]
+    - name: Firewall default deny
+      ufw: {state: enabled, policy: deny, direction: incoming}
     - name: SSH hanya key, tanpa root login
       lineinfile:
         path: /etc/ssh/sshd_config
@@ -30,6 +30,8 @@
       notify: restart ssh
     - name: Fail2ban aktif
       service: {name: fail2ban, state: started, enabled: true}
+    - name: Buat folder aplikasi milik user deploy
+      file: {path: "{{ app_dir }}", state: directory, owner: "{{ ansible_user }}", group: "{{ ansible_user }}", mode: "0755"}
     - name: Clone repo
       git: {repo: "{{ repo_url }}", dest: "{{ app_dir }}", version: main, accept_hostkey: true}
       become_user: "{{ ansible_user }}"

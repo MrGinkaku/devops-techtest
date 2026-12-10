@@ -9,11 +9,11 @@ Aplikasi catatan sederhana (FastAPI + PostgreSQL) yang dipaketkan dengan praktik
 Yang sebenarnya dikerjakan:
 
 - Seluruh stack (12 container) berjalan di Docker Desktop (macOS). Akses publik sementara lewat Cloudflare Tunnel. URL dan jam aktifnya dicantumkan di email pengiriman, karena URL berubah setiap tunnel dijalankan ulang.
-- Playbook Ansible ada di `ansible/site.yml`, tetapi belum teruji di server sungguhan.
+- Playbook Ansible ada di `ansible/site.yml`. Provisioning diuji di VM Multipass (Ubuntu 24.04): selesai tanpa error, dan run ulang menunjukkan changed=0 (idempotent). Belum diuji di server cloud, dan stack belum dijalankan di VM tersebut.
 
 | Task | Status | Bukti |
 |---|---|---|
-| 1. Provisioning | Playbook Ansible tersedia, belum teruji di server sungguhan | `ansible/site.yml` |
+| 1. Provisioning | Playbook Ansible tersedia. Provisioning diuji di VM Multipass (Ubuntu 24.04), idempotent, belum di server cloud | `ansible/site.yml` |
 | 2. Container dan deploy | Berjalan: 12 container, `/healthz` dan `/readyz` 200, unit test 4 passed | tangkapan layar terminal dan aplikasi (lampiran email) |
 | 3. Backup dan restore | Terbukti: restore end-to-end, retensi, jadwal otomatis | bagian 5 di bawah |
 | 4. Monitoring dan logging | Dashboard Node dan PostgreSQL terisi, log Loki berjalan. Dashboard container tidak terisi di Docker Desktop | bagian 6 di bawah |
@@ -157,6 +157,7 @@ Setelah Postgres siap, `/readyz` kembali `200 {"status":"ready"}` tanpa restart 
 6. **Dashboard container kosong di Docker Desktop**: target cAdvisor `up`, tetapi query `container_cpu_usage_seconds_total` hanya punya label `id` (tanpa `name`) dan `count(...{name!=""})` mengembalikan kosong. Diagnosis berlapis dari log cAdvisor. Pertama, factory Docker gagal terdaftar (`Cannot connect to the Docker daemon`), diperbaiki dengan mount `/var/run/docker.sock` eksplisit. Kedua, setelah factory terdaftar, muncul `failed to identify the read-write layer ID ... layerdb/mounts/.../mount-id: no such file or directory`: layout storage Docker Desktop (image store containerd) tidak kompatibel dengan cAdvisor v0.49.1. Perbaikan yang mungkin (mematikan image store containerd) mengubah seluruh image lokal, jadi tidak diambil. Dashboard container diharapkan terisi di host Linux dengan Docker klasik, tetapi itu belum diuji.
 7. **Nama image GHCR harus huruf kecil**: `github.repository` mengandung huruf besar (`MrGinkaku`). Nama image di workflow ditulis eksplisit huruf kecil (`ghcr.io/mrginkaku/devops-techtest/app`) sebelum push pertama.
 8. **Salah tafsir saat debugging dashboard**: dugaan awal bahwa dashboard Docker (ID 193, terakhir diperbarui 2017) usang ternyata bukan akar masalah. Pengecekan label metrik langsung di Prometheus yang membuktikan penyebab sebenarnya (poin 6). Pelajaran: verifikasi data di sumbernya sebelum mengganti dashboard.
+9. **Playbook Ansible gagal di `git clone` saat diuji di VM Multipass**: `/opt/techtest` belum ada dan `/opt` milik root, sedangkan clone berjalan sebagai user deploy (`Permission denied`). Delapan task sebelumnya sudah berhasil. Perbaikan: task membuat folder dengan pemilik user deploy sebelum clone. Run kedua selesai dengan `failed=0` dan task lama berstatus `ok`. Catatan: karena play berhenti sebelum handler berjalan, restart layanan SSH tertunda pada run yang gagal. Untuk production tambahkan `meta: flush_handlers` setelah task konfigurasi SSH.
 
 ## 9. Keterbatasan yang diketahui
 
@@ -170,7 +171,7 @@ Setelah Postgres siap, `/readyz` kembali `200 {"status":"ready"}` tanpa restart 
 | Dedup tidak efektif untuk dump `-Fc` | Ukuran repo tumbuh linear terhadap jumlah snapshot sampai retensi menghapusnya | bagian 8, poin 5 | `pg_dump --format=plain` atau pgBackRest |
 | Pipeline deploy SSH belum pernah dijalankan | Job `deploy` nonaktif, tidak teruji | tab Actions | Aktifkan setelah ada server, tambah rollback |
 | Satu instance, tanpa HA dan tanpa Alertmanager | Alert hanya terlihat di Prometheus | `monitoring/alerts.yml` | Alertmanager ke Slack atau WhatsApp, replika Postgres |
-| Playbook Ansible belum teruji di server sungguhan | | `ansible/site.yml` | Uji di server Ubuntu sungguhan |
+| Playbook Ansible hanya diuji di VM Multipass (provisioning), belum di server cloud dan belum menjalankan stack | | `ansible/site.yml` | Uji di server Ubuntu sungguhan |
 
 ## 10. Jika dipakai di production
 
