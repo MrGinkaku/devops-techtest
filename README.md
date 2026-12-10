@@ -14,7 +14,7 @@ Yang sebenarnya dikerjakan:
 | Task | Status | Bukti |
 |---|---|---|
 | 1. Provisioning | Playbook Ansible tersedia, belum teruji di server sungguhan | `ansible/site.yml` |
-| 2. Container dan deploy | Berjalan: 12 container, `/healthz` dan `/readyz` 200, unit test 4 passed | lampiran email |
+| 2. Container dan deploy | Berjalan: 12 container, `/healthz` dan `/readyz` 200, unit test 4 passed | tangkapan layar terminal dan aplikasi (lampiran email) |
 | 3. Backup dan restore | Terbukti: restore end-to-end, retensi, jadwal otomatis | bagian 5 di bawah |
 | 4. Monitoring dan logging | Dashboard Node dan PostgreSQL terisi, log Loki berjalan. Dashboard container tidak terisi di Docker Desktop | bagian 6 di bawah |
 | 5. CI/CD | Job `test` dan `build` hijau, `deploy` sengaja nonaktif | run #1 di tab Actions |
@@ -160,12 +160,12 @@ Setelah Postgres siap, `/readyz` kembali `200 {"status":"ready"}` tanpa restart 
 
 | Keterbatasan | Dampak | Bukti | Rencana production |
 |---|---|---|---|
-| Tidak ada server permanen. Akses publik lewat Cloudflare Tunnel | URL berubah tiap dijalankan ulang, mati saat laptop mati atau sleep. Log tunnel juga mencatat reconnect otomatis (`no recent network activity`) yang pulih dalam 1 sampai 2 detik | lampiran email | VM atau server dengan IP tetap, domain, dan TLS |
-| Metrik host = metrik VM Docker Desktop | Dashboard Node menampilkan 14 core, 8 GiB RAM, uptime menit, `Root FS Used` N/A | lampiran email | Node exporter di host Linux |
-| Dashboard container (cAdvisor) kosong | Tidak ada visibilitas CPU dan memori per container di Grafana | lampiran email | Host Linux dengan Docker klasik, atau versi cAdvisor yang mendukung image store containerd |
+| Tidak ada server permanen. Akses publik lewat Cloudflare Tunnel | URL berubah tiap dijalankan ulang, mati saat laptop mati atau sleep. Log tunnel juga mencatat reconnect otomatis (`no recent network activity`) yang pulih dalam 1 sampai 2 detik | log cloudflared dan tangkapan layar dari HP (lampiran email) | VM atau server dengan IP tetap, domain, dan TLS |
+| Metrik host = metrik VM Docker Desktop | Dashboard Node menampilkan 14 core, 8 GiB RAM, uptime menit, `Root FS Used` N/A | tangkapan layar Grafana Node (lampiran email) | Node exporter di host Linux |
+| Dashboard container (cAdvisor) kosong | Tidak ada visibilitas CPU dan memori per container di Grafana | bagian 8, poin 6 | Host Linux dengan Docker klasik, atau versi cAdvisor yang mendukung image store containerd |
 | Tanpa TLS di origin | HTTPS hanya di sisi tunnel. Grafana ikut terbuka lewat tunnel, dilindungi login dengan password acak | `nginx/default.conf` | Caddy atau certbot, serta pembatasan akses Grafana |
 | Repo backup restic satu host dengan aplikasi | Disk atau host hilang berarti backup ikut hilang | `docker-compose.yml` | Arahkan `RESTIC_REPOSITORY` ke S3/OSS di region berbeda |
-| Dedup tidak efektif untuk dump `-Fc` | Ukuran repo tumbuh linear terhadap jumlah snapshot sampai retensi menghapusnya | lampiran email | `pg_dump --format=plain` atau pgBackRest |
+| Dedup tidak efektif untuk dump `-Fc` | Ukuran repo tumbuh linear terhadap jumlah snapshot sampai retensi menghapusnya | bagian 8, poin 5 | `pg_dump --format=plain` atau pgBackRest |
 | Pipeline deploy SSH belum pernah dijalankan | Job `deploy` nonaktif, tidak teruji | tab Actions | Aktifkan setelah ada server, tambah rollback |
 | Satu instance, tanpa HA dan tanpa Alertmanager | Alert hanya terlihat di Prometheus | `monitoring/alerts.yml` | Alertmanager ke Slack atau WhatsApp, replika Postgres |
 | Playbook Ansible belum teruji di server sungguhan | | `ansible/site.yml` | Uji di server Ubuntu sungguhan |
