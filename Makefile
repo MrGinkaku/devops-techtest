@@ -1,5 +1,4 @@
 .PHONY: up down logs test backup snapshots demo-restore
-.PHONY: up down logs test backup snapshots demo-restore
 up:        ; docker compose up -d --build
 down:      ; docker compose down
 logs:      ; docker compose logs -f --tail=100

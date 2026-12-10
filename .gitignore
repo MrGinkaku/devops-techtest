@@ -8,3 +8,4 @@
 __pycache__/
 .pytest_cache/
 backup-repo/
+.DS_Store

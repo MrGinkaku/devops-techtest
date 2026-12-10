@@ -1,5 +1,5 @@
 #!/bin/bash
-# Dipakai manual jika tidak lewat Terraform user_data
+# Alternatif manual (tanpa Ansible) untuk menyiapkan server Ubuntu
 set -euo pipefail
 curl -fsSL https://get.docker.com | sh
 usermod -aG docker "${SUDO_USER:-ubuntu}"

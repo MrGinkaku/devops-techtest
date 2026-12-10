@@ -1,10 +1,9 @@
 # Provider-agnostic: jalan di Ubuntu 22.04/24.04 mana pun (VPS lokal, cloud, VM).
-# Pakai: ansible-playbook -i ansible/inventory.ini ansible/site.yml -e repo_url=git@github.com:USER/REPO.git
+# Pakai: ansible-playbook -i ansible/inventory.ini ansible/site.yml -e repo_url=https://github.com/MrGinkaku/devops-techtest.git
 - hosts: server
   become: true
   vars:
     app_dir: /opt/techtest
-    repo_url: "{{ repo_url }}"
   tasks:
     - name: Paket dasar
       apt:
