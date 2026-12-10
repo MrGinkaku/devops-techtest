@@ -86,6 +86,8 @@ curl -i localhost/healthz && curl -i localhost/readyz
 
 Aplikasi: `http://localhost/`. Grafana: `http://localhost/grafana/` (login dari `.env`).
 
+Dashboard Grafana diimpor manual (Dashboards > New > Import): ID 1860 (Node Exporter Full) dan 9628 (PostgreSQL Database), datasource Prometheus. Log: Explore > Loki, query `{service="app"}`.
+
 Akses publik sementara tanpa cloud:
 
 ```bash
