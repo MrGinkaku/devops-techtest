@@ -1,0 +1,59 @@
+name: ci-cd
+on:
+  push: {branches: [main]}
+  pull_request:
+
+env:
+  IMAGE: ghcr.io/mrginkaku/devops-techtest/app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: app/requirements-dev.txt}
+      - run: pip install -r app/requirements-dev.txt
+      - run: cd app && python -m pytest -q
+      - run: docker compose config -q
+        env: {POSTGRES_DB: x, POSTGRES_USER: x, POSTGRES_PASSWORD: x, GRAFANA_ADMIN_USER: x, GRAFANA_ADMIN_PASSWORD: x, RESTIC_PASSWORD: x}
+
+  build:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }},${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    # aktif hanya jika server tersedia: set repo variable DEPLOY_ENABLED=true
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy via SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          HOST: ${{ secrets.SSH_HOST }}
+          USER: ${{ secrets.SSH_USER }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          install -m 600 /dev/null key && echo "$SSH_KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new "$USER@$HOST" \
+            "echo $GHCR_TOKEN | docker login ghcr.io -u $GHCR_USER --password-stdin && \
+             cd /opt/techtest && git pull --ff-only && \
+             APP_IMAGE=${IMAGE}:${GITHUB_SHA} docker compose pull app && \
+             APP_IMAGE=${IMAGE}:${GITHUB_SHA} docker compose up -d && \
+             curl -fsS --retry 10 --retry-delay 3 --retry-connrefused http://localhost/healthz"

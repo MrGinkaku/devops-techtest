@@ -1,0 +1,41 @@
+# Provider-agnostic: jalan di Ubuntu 22.04/24.04 mana pun (VPS lokal, cloud, VM).
+# Pakai: ansible-playbook -i ansible/inventory.ini ansible/site.yml -e repo_url=git@github.com:USER/REPO.git
+- hosts: server
+  become: true
+  vars:
+    app_dir: /opt/techtest
+    repo_url: "{{ repo_url }}"
+  tasks:
+    - name: Paket dasar
+      apt:
+        name: [git, curl, ufw, fail2ban, ca-certificates]
+        update_cache: true
+    - name: Install Docker (script resmi)
+      shell: curl -fsSL https://get.docker.com | sh
+      args: {creates: /usr/bin/docker}
+    - name: User deploy masuk grup docker
+      user: {name: "{{ ansible_user }}", groups: docker, append: true}
+    - name: Firewall default deny
+      ufw: {state: enabled, policy: deny, direction: incoming}
+    - name: Buka port 22, 80, 443
+      ufw: {rule: allow, port: "{{ item }}", proto: tcp}
+      loop: ["22", "80", "443"]
+    - name: SSH hanya key, tanpa root login
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?{{ item.k }} "
+        line: "{{ item.k }} {{ item.v }}"
+      loop:
+        - {k: PasswordAuthentication, v: "no"}
+        - {k: PermitRootLogin, v: "no"}
+      notify: restart ssh
+    - name: Fail2ban aktif
+      service: {name: fail2ban, state: started, enabled: true}
+    - name: Clone repo
+      git: {repo: "{{ repo_url }}", dest: "{{ app_dir }}", version: main, accept_hostkey: true}
+      become_user: "{{ ansible_user }}"
+    - name: Pastikan folder dimiliki user deploy
+      file: {path: "{{ app_dir }}", owner: "{{ ansible_user }}", recurse: true}
+  handlers:
+    - name: restart ssh
+      service: {name: ssh, state: restarted}

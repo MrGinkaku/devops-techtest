@@ -1,0 +1,23 @@
+groups:
+  - name: basic
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "{{ $labels.job }} down"}
+      - alert: HighCPU
+        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "CPU > 85% selama 5m"}
+      - alert: DiskAlmostFull
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes) < 0.15
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Disk tersisa < 15%"}
+      - alert: App5xx
+        expr: sum(rate(http_requests_total{job="app",status="5xx"}[5m])) > 0.1
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Error 5xx di app"}
