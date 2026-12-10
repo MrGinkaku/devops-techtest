@@ -1,0 +1,18 @@
+ID        Time                 Host        Tags        Paths
+-----------------------------------------------------------------------------------
+0431dbe8  2026-12-10 03:37:00  techtest    scheduled   /data/uploads
+                                                       /tmp/db-20261210T033659.dump
+
+c6ca0757  2026-12-10 06:27:11  techtest    scheduled   /data/uploads
+                                                       /tmp/db.dump
+-----------------------------------------------------------------------------------
+2 snapshots
+scanning...
+Stats in raw-data mode:
+     Snapshots processed:  2
+        Total Blob Count:  9
+ Total Uncompressed Size:  8.591 KiB
+              Total Size:  3.906 KiB
+    Compression Progress:  100.00%
+       Compression Ratio:  2.20x
+Compression Space Saving:  54.53%

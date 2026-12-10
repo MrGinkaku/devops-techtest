@@ -1,0 +1,19 @@
+bash scripts/demo-restore.sh
+== 1. tambah catatan
+{"id":4}
+== 2. backup
+2026-12-10T09:51:31+00:00 level=INFO backup: pg_dump start
+2026-12-10T09:51:31+00:00 level=INFO backup: dump size=4.0K
+2026-12-10T09:51:34+00:00 level=INFO backup: done: Compression Space Saving:  54.46%
+== 3. SIMULASI BENCANA: truncate tabel notes
+TRUNCATE TABLE
+jumlah catatan sekarang:
+[]
+== 4. restore snapshot terbaru
+restoring <Snapshot c50ae9a6 of [/tmp/db.dump /data/uploads] at 2026-12-10 09:51:31.186793555 +0000 UTC by root@techtest> to /tmp/restore-204
+Summary: Restored 4 files/dirs (2.867 KiB) in 0:00
+restoring DB from /tmp/restore-204/tmp/db.dump
+uploads restored
+restore finished
+== 5. verifikasi
+[{"id":4,"text":"data-sebelum-backup","created_at":"2026-12-10T09:51:30.194295+00:00"},{"id":3,"text":"tes","created_at":"2026-12-10T05:09:57.125594+00:00"},{"id":2,"text":"data-sebelum-backup","created_at":"2026-12-10T04:23:44.005520+00:00"},{"id":1,"text":"data-sebelum-backup","created_at":"2026-12-10T03:29:02.244129+00:00"}]

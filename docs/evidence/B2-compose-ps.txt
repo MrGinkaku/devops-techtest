@@ -1,0 +1,13 @@
+NAME                           IMAGE                                           COMMAND                  SERVICE             CREATED       STATUS                 PORTS
+techtest-app-1                 techtest-app:local                              "uvicorn app.main:ap…"   app                 6 hours ago   Up 6 hours (healthy)   8000/tcp
+techtest-backup-1              techtest-backup                                 "/usr/local/bin/entr…"   backup              5 hours ago   Up 5 hours             
+techtest-cadvisor-1            gcr.io/cadvisor/cadvisor:v0.49.1                "/usr/bin/cadvisor -…"   cadvisor            5 hours ago   Up 5 hours (healthy)   8080/tcp
+techtest-db-1                  postgres:16-alpine                              "docker-entrypoint.s…"   db                  6 hours ago   Up 5 hours (healthy)   5432/tcp
+techtest-grafana-1             grafana/grafana:11.3.1                          "/run.sh"                grafana             6 hours ago   Up 6 hours             3000/tcp
+techtest-loki-1                grafana/loki:3.3.0                              "/usr/bin/loki -conf…"   loki                6 hours ago   Up 6 hours             3100/tcp
+techtest-nginx-1               nginx:1.27-alpine                               "/docker-entrypoint.…"   nginx               6 hours ago   Up 6 hours             0.0.0.0:80->80/tcp, [::]:80->80/tcp
+techtest-nginx-exporter-1      nginx/nginx-prometheus-exporter:1.3             "/usr/bin/nginx-prom…"   nginx-exporter      6 hours ago   Up 6 hours             
+techtest-node-exporter-1       prom/node-exporter:v1.8.2                       "/bin/node_exporter …"   node-exporter       6 hours ago   Up 6 hours             9100/tcp
+techtest-postgres-exporter-1   prometheuscommunity/postgres-exporter:v0.15.0   "/bin/postgres_expor…"   postgres-exporter   6 hours ago   Up 6 hours             9187/tcp
+techtest-prometheus-1          prom/prometheus:v2.55.1                         "/bin/prometheus --c…"   prometheus          6 hours ago   Up 6 hours             9090/tcp
+techtest-promtail-1            grafana/promtail:3.3.0                          "/usr/bin/promtail -…"   promtail            6 hours ago   Up 6 hours             
